@@ -23,7 +23,8 @@ export function UserMenu({ user, onSignOut = signOutNow }: { user: Person; onSig
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account"
-        className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+        // A block, or the photo sits on a line of text and rides above its neighbours.
+        className="block shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
       >
         <PersonAvatar person={user} />
       </DropdownMenuTrigger>
