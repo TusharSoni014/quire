@@ -41,14 +41,19 @@ npm run db:seed              # adds two demo accounts
 npm run dev                  # http://localhost:3000
 ```
 
-For live editing, start the second server in another terminal:
+For live editing, set `LIVE_SECRET` in `.env.local` too, then start the app and the live server together:
 
 ```bash
-cd server
-npm install
-cp .env.example .env         # LIVE_SECRET must be the same here and in .env.local
-npm run dev                  # http://localhost:4000
+npm run dev:all              # the app on port 3000, the live server on port 4000
 ```
+
+Or keep `npm run dev` running and start only the live server in another terminal:
+
+```bash
+npm run dev:live             # installs what it needs, then http://localhost:4000
+```
+
+`npm run build:live` and `npm run start:live` build and run it the way Render does. All of these read the one `.env.local`.
 
 Everything below the first block of `.env.example` is optional:
 
@@ -68,7 +73,7 @@ Everything below the first block of `.env.example` is optional:
 | `maya@example.com` | Team offsite plan | Interview notes (can view) |
 | `arjun@example.com` | Interview notes | Team offsite plan (can edit) |
 
-To see both sides at once, open `localhost:3000` as one person and `127.0.0.1:3000` as the other, or use a private window. For live editing at both addresses, add them both to `APP_ORIGINS` in `server/.env`.
+To see both sides at once, open `localhost:3000` as one person and `127.0.0.1:3000` as the other, or use a private window. For live editing at both addresses, both must be in `APP_ORIGINS` in `.env.local`, as they are in `.env.example`.
 
 ## Checks
 
