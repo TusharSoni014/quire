@@ -1,5 +1,5 @@
 import { getMarkRange, type Editor } from "@tiptap/core";
-import { NodeSelection, TextSelection, type EditorState } from "@tiptap/pm/state";
+import { NodeSelection, Selection, type EditorState } from "@tiptap/pm/state";
 
 /** What the link box needs to know when it opens. */
 export type LinkDraft = {
@@ -37,8 +37,17 @@ export function linkAtCaret(state: EditorState): { href: string; from: number; t
 }
 
 /** False on a picture or in a block of code, which can't hold links. */
-export function canLink({ selection, schema }: EditorState): boolean {
-  return !(selection instanceof NodeSelection) && selection.$from.parent.type.allowsMarkType(schema.marks.link);
+export function canLink({ doc, selection, schema }: EditorState): boolean {
+  if (selection instanceof NodeSelection) return false;
+  const { link } = schema.marks;
+  if (selection.empty) return selection.$from.parent.type.allowsMarkType(link);
+  // Several blocks may be selected, up to the whole page. One with words to link is enough.
+  let hasWords = false;
+  doc.nodesBetween(selection.from, selection.to, (node, _pos, parent) => {
+    if (node.isText && parent?.type.allowsMarkType(link)) hasWords = true;
+    return !hasWords;
+  });
+  return hasWords;
 }
 
 /** Gets the text ready for the link box. A caret inside a link selects all of that link. */
@@ -64,7 +73,7 @@ export function applyLink(editor: Editor, href: string, text: string) {
       const { from, to, empty, $from } = tr.selection;
       if (empty) tr.insert(from, state.schema.text(text, mark.addToSet(state.storedMarks ?? $from.marks())));
       else tr.addMark(from, to, mark);
-      tr.setSelection(TextSelection.create(tr.doc, empty ? from + text.length : to));
+      tr.setSelection(Selection.near(tr.doc.resolve(empty ? from + text.length : to), -1));
       tr.removeStoredMark(type).setMeta("preventAutolink", true);
       return true;
     })

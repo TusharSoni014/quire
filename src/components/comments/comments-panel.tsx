@@ -99,7 +99,7 @@ export function CommentsPanel({
       aria-label="Comments"
       inert={!isOpen}
       data-open={isOpen}
-      className="group/panel fixed inset-y-0 right-0 z-30 w-full max-w-[22rem] translate-x-full overflow-hidden transition-[translate,width] duration-200 ease-out data-[open=true]:translate-x-0 lg:static lg:w-0 lg:max-w-none lg:translate-x-0 lg:data-[open=true]:w-[21rem]"
+      className="group/panel fixed inset-y-0 right-0 z-30 w-full max-w-[22rem] max-[30rem]:max-w-none translate-x-full overflow-hidden transition-[translate,width] duration-200 ease-out data-[open=true]:translate-x-0 lg:static lg:w-0 lg:max-w-none lg:translate-x-0 lg:data-[open=true]:w-[21rem]"
     >
       <div className="flex h-full w-full flex-col border-l bg-canvas lg:w-[21rem]">
         <header className="flex items-center justify-between px-4 py-3">

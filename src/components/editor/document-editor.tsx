@@ -386,43 +386,50 @@ export function DocumentEditor({
             />
           </div>
 
-          {/* Beside the title on a phone, at the far end on wider screens. */}
-          <div className="sm:order-last">
+          {/* Beside the title on a small screen, at the far end on a wide one. */}
+          <div className="lg:order-last">
             <UserMenu user={user} onSignOut={() => guard.leave(() => void signOutNow())} />
           </div>
 
-          <div className="flex basis-full flex-wrap items-center gap-2.5 sm:basis-auto lg:shrink-0 lg:flex-nowrap">
-            <LiveBadge />
-            <LivePeople editor={editor} awareness={awareness} userId={user.id} />
-            {canEdit ? (
-              <>
+          {/* What is going on, then what you can do. Without room for both, the buttons move down together. */}
+          <div className="flex basis-full flex-wrap items-center gap-2 sm:gap-2.5 lg:shrink-0 lg:basis-auto lg:flex-nowrap">
+            <div className="flex flex-auto items-center gap-2 sm:gap-2.5">
+              <LiveBadge />
+              <LivePeople editor={editor} awareness={awareness} userId={user.id} />
+              {canEdit ? (
                 <SaveStatus onReview={() => setIsRecoveryOpen(true)} />
-                <AutosaveControl minutes={autosaveMinutes} onChange={changeAutosave} />
-                <Button variant="outline" disabled={!canSave(save)} onClick={() => void saveNow()}>
-                  Save
-                </Button>
-              </>
-            ) : (
-              <Badge variant="outline" className="h-8 rounded-full px-3 text-sm font-normal">
-                {canComment ? <MessageSquareTextIcon /> : <EyeIcon />} {canComment ? "Can comment" : "View only"}
-              </Badge>
-            )}
-            <Button
-              variant="outline"
-              aria-expanded={areCommentsOpen}
-              aria-label={openComments > 0 ? `Comments, ${openComments} open` : "Comments"}
-              title="Comments"
-              onClick={() => useCommentStore.getState().setOpen(!areCommentsOpen)}
-            >
-              <MessageSquareTextIcon /> {openComments > 0 ? openComments : null}
-            </Button>
-            <ShareDialog
-              documentId={document.id}
-              title={title}
-              owner={document.owner}
-              userId={user.id}
-              canShare={can(document.role, "share")}
-            />
+              ) : (
+                <Badge variant="outline" className="h-8 rounded-full px-3 text-sm font-normal">
+                  {canComment ? <MessageSquareTextIcon /> : <EyeIcon />} {canComment ? "Can comment" : "View only"}
+                </Badge>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 sm:gap-2.5">
+              {canEdit ? (
+                <>
+                  <AutosaveControl minutes={autosaveMinutes} onChange={changeAutosave} />
+                  <Button variant="outline" disabled={!canSave(save)} onClick={() => void saveNow()}>
+                    Save
+                  </Button>
+                </>
+              ) : null}
+              <Button
+                variant="outline"
+                aria-expanded={areCommentsOpen}
+                aria-label={openComments > 0 ? `Comments, ${openComments} open` : "Comments"}
+                title="Comments"
+                onClick={() => useCommentStore.getState().setOpen(!areCommentsOpen)}
+              >
+                <MessageSquareTextIcon /> {openComments > 0 ? openComments : null}
+              </Button>
+              <ShareDialog
+                documentId={document.id}
+                title={title}
+                owner={document.owner}
+                userId={user.id}
+                canShare={can(document.role, "share")}
+              />
+            </div>
           </div>
       </header>
 

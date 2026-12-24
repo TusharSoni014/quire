@@ -236,7 +236,7 @@ export default async function LandingPage() {
       </main>
 
       <section className="bg-thread text-white" data-cloth="tomato">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-10 lg:grid-cols-2 lg:items-end lg:gap-x-36 lg:py-28">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-20 sm:px-10 lg:grid-cols-2 lg:items-end lg:gap-x-36 lg:py-28">
           <div>
             <h2 className="font-heading text-5xl leading-[0.95] font-extrabold tracking-[-0.035em] text-balance sm:text-7xl">
               Take it apart
@@ -468,12 +468,12 @@ function SharingScene() {
       </p>
       <ul className="mt-6 grid gap-5">
         {PEOPLE.map((person) => (
-          <li key={person.name} className="flex items-center gap-4 text-lg">
+          <li key={person.name} className="flex items-center gap-3 sm:gap-4 sm:text-lg">
             <span className="flex size-11 items-center justify-center rounded-full bg-lilac text-sm font-semibold text-primary">
               {person.initials}
             </span>
             <span className="flex-1 font-medium">{person.name}</span>
-            <span className="text-base text-muted-foreground">{person.role}</span>
+            <span className="text-sm text-muted-foreground sm:text-base">{person.role}</span>
           </li>
         ))}
       </ul>

@@ -68,6 +68,19 @@ describe("links in the text", () => {
     editor.destroy();
   });
 
+  it("links everything after Select all, and offers nothing on an empty page", () => {
+    const editor = open({ type: "text", text: "Read this" });
+    editor.commands.selectAll();
+    expect(startLink(editor)).toEqual({ href: "", needsText: false });
+    applyLink(editor, "https://example.com", "");
+    expect(pieces(editor)).toEqual([["Read this", "https://example.com"]]);
+    expect(editor.state.selection.empty).toBe(true);
+    editor.commands.clearContent();
+    editor.commands.selectAll();
+    expect(startLink(editor)).toBeNull();
+    editor.destroy();
+  });
+
   it("does not offer a link on a block of code", () => {
     const editor = open({ type: "text", text: "run" });
     editor.commands.setCodeBlock();

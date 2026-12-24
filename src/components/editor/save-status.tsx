@@ -39,7 +39,16 @@ export function SaveStatus({ onReview }: { onReview: () => void }) {
             return (
               <>
                 <Loader2Icon className="animate-spin" />
-                {uploading === 0 ? "Saving…" : uploading === 1 ? "Uploading image…" : `Uploading ${uploading} images…`}
+                {uploading === 0 ? (
+                  "Saving…"
+                ) : (
+                  <>
+                    <span className="max-[30rem]:hidden">
+                      {uploading === 1 ? "Uploading image…" : `Uploading ${uploading} images…`}
+                    </span>
+                    <span className="min-[30rem]:hidden">Saving…</span>
+                  </>
+                )}
               </>
             );
           case "failed":

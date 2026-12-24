@@ -102,8 +102,9 @@ export function ShareDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button variant={canShare ? "default" : "outline"} className="px-3.5">
-          {canShare ? <UserPlusIcon /> : <UsersIcon />} {canShare ? "Share" : "People"}
+        <Button variant={canShare ? "default" : "outline"} className="px-3.5 max-[30rem]:px-2.5">
+          {canShare ? <UserPlusIcon /> : <UsersIcon />}
+          <span className="max-[30rem]:sr-only">{canShare ? "Share" : "People"}</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="grid-cols-1 gap-5 p-5 sm:max-w-md sm:p-6">

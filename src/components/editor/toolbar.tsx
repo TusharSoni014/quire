@@ -66,18 +66,16 @@ export function Toolbar({
 
   return (
     <div className="px-3 pb-1 sm:px-6">
-    <div
-      role="toolbar"
-      aria-label="Formatting"
-      className="mx-auto flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full border bg-background px-3 py-1.5 [scrollbar-width:none]"
-    >
+    <div role="toolbar" aria-label="Formatting" className="mx-auto w-fit max-w-full overflow-hidden rounded-full border bg-background">
+      {/* On a small screen the row scrolls sideways, and fades at the end to say so. */}
+      <div className="flex items-center gap-0.5 overflow-x-auto px-3 py-1.5 [scrollbar-width:none] max-sm:pr-9 max-sm:[mask-image:linear-gradient(to_left,transparent,black_2.25rem)]">
       <Tool icon={UndoIcon} label="Undo" keys="Ctrl+Z" disabled={!state.canUndo} onClick={() => run().undo().run()} />
       <Tool icon={RedoIcon} label="Redo" keys="Ctrl+Y" disabled={!state.canRedo} onClick={() => run().redo().run()} />
       <Divider />
 
       <DropdownMenu {...menu.root("style")}>
         <DropdownMenuTrigger asChild {...menu.trigger("style")}>
-          <Button variant="ghost" className="w-32 shrink-0 justify-between font-normal" aria-label={`Text style: ${styleName}`}>
+          <Button variant="ghost" className="w-32 shrink-0 justify-between font-normal max-sm:w-29" aria-label={`Text style: ${styleName}`}>
             {styleName} <ChevronDownIcon className="size-3.5 text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
@@ -112,6 +110,7 @@ export function Toolbar({
       <Divider />
 
       <Tool icon={RemoveFormattingIcon} label="Clear formatting" onClick={() => run().unsetAllMarks().clearNodes().run()} />
+      </div>
     </div>
     </div>
   );

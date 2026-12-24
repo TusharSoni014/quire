@@ -24,7 +24,7 @@ export function LivePeople({ editor, awareness, userId }: { editor: Editor; awar
   };
 
   return (
-    <div className="flex items-center" role="group" aria-label="People here now">
+    <div className={people.length > 0 ? "flex items-center" : "sr-only"} role="group" aria-label="People here now">
       <span aria-live="polite" className="sr-only">
         {people.length > 0 ? `Here now: ${people.map(({ name }) => name).join(", ")}` : ""}
       </span>

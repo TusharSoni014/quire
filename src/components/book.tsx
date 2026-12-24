@@ -55,7 +55,7 @@ export function Book({
       </span>
       <span className="book-cover">
         <span className="book-label">
-          <span className="line-clamp-4 text-[1.0625rem] leading-[1.2] font-semibold text-balance">{title}</span>
+          <span className="line-clamp-4 text-[0.9375rem] leading-[1.2] font-semibold text-balance [overflow-wrap:anywhere] sm:text-[1.0625rem]">{title}</span>
           {note ? <span className="mt-2 block truncate font-sans text-xs text-muted-foreground">{note}</span> : null}
         </span>
       </span>

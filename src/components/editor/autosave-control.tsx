@@ -43,10 +43,10 @@ export function AutosaveControl({
           className="rounded-full text-muted-foreground"
           aria-label={`Autosave every ${formatMinutes(minutes)}. Change`}
         >
-          <TimerIcon /> {minutes} min <ChevronDownIcon className="size-3.5" />
+          <TimerIcon /> {minutes} min <ChevronDownIcon className="size-3.5 max-[30rem]:hidden" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 gap-0 rounded-2xl p-5">
+      <PopoverContent align="end" collisionPadding={12} className="w-80 max-w-[calc(100vw-1.5rem)] gap-0 rounded-2xl p-5">
         <div className="flex items-baseline justify-between">
           <p className="text-muted-foreground">Autosave every</p>
           <p className="text-base font-semibold tabular-nums">{formatMinutes(minutes)}</p>
