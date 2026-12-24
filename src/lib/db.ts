@@ -3,6 +3,7 @@ import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "@/generated/prisma/client";
+import { withStrictSsl } from "@/lib/database-url";
 
 const globalForDb = globalThis as unknown as { quireDb?: PrismaClient };
 
@@ -13,7 +14,11 @@ function createClient() {
   }
   return new PrismaClient({
     // Opening a connection takes several round trips, so idle ones are kept a while.
-    adapter: new PrismaPg({ connectionString, idleTimeoutMillis: 5 * 60_000, keepAlive: true }),
+    adapter: new PrismaPg({
+      connectionString: withStrictSsl(connectionString),
+      idleTimeoutMillis: 5 * 60_000,
+      keepAlive: true,
+    }),
   });
 }
 

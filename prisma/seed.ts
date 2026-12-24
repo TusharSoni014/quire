@@ -8,6 +8,7 @@ import { hash } from "bcryptjs";
 import { config } from "dotenv";
 
 import { PrismaClient } from "../src/generated/prisma/client";
+import { withStrictSsl } from "../src/lib/database-url";
 
 config({ path: [".env.local", ".env"], quiet: true });
 
@@ -52,7 +53,7 @@ const notes = doc(
 
 async function main() {
   const db = new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    adapter: new PrismaPg({ connectionString: withStrictSsl(process.env.DATABASE_URL ?? "") }),
   });
   try {
     const passwordHash = await hash(demoPassword(), 12);
