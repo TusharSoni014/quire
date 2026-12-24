@@ -2,7 +2,7 @@
 
 A document editor for writing with other people. See each other type, leave comments, go back to any earlier version, and never lose a word.
 
-**Live app:** https://quire-chi-eight.vercel.app
+**Live app:** https://my-quire.vercel.app
 
 Built with Next.js, Tiptap, Yjs, Hono, Prisma on Neon Postgres, NextAuth, React Query, Zustand, shadcn/ui and Cloudflare R2.
 
