@@ -1,36 +1,121 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quire
 
-## Getting Started
+A document editor for writing with other people. See each other type, leave comments, go back to any earlier version, and never lose a word.
 
-First, run the development server:
+**Live app:** https://quire-chi-eight.vercel.app
+
+Built with Next.js, Tiptap, Yjs, Hono, Prisma on Neon Postgres, NextAuth, React Query, Zustand, shadcn/ui and Cloudflare R2.
+
+## What it does
+
+- **Documents:** create, rename, edit, save, reopen and delete.
+- **Formatting:** bold, italic, underline, strikethrough, three heading sizes, bulleted and numbered lists, quotes, undo and redo. Web addresses become links as you type.
+- **Pictures:** paste them, drop them on the page, or pick a file. They appear at once and upload when you save. Large photos are made smaller first.
+- **Writing together:** everyone's text, carets, selections and mouse pointers are visible as they move. Click someone's face to go to where they are.
+- **Comments:** select some text to start a thread, then reply, resolve or delete. The highlight stays on the same words while the text around it changes.
+- **Version history:** a version is kept with every save. Look at any of them and bring one back.
+- **Import:** `.docx`, `.md` and `.txt`, up to 4 MB. The file becomes a new, editable document.
+- **Export:** PDF, Word (`.docx`) and Markdown, pictures included.
+- **Sharing:** add people by email, with one of the roles below. A change applies at once, even to a page they already have open.
+- **Saving:** autosave every 5 minutes, adjustable from 1 to 30 with a slider, plus a Save button and Ctrl+S. Between saves, every change is kept in the browser, so a closed tab costs nothing.
+- **Leaving:** Quire asks before you leave with unsaved work.
+- **Accounts:** email and password with a confirmation link, or Google.
+
+| Role | Read, export | Comment | Edit, rename, history | Change who has access | Delete |
+| --- | --- | --- | --- | --- | --- |
+| Can view | yes | | | | |
+| Can comment | yes | yes | | | |
+| Can edit | yes | yes | yes | | |
+| Can manage | yes | yes | yes | yes | |
+| Owner | yes | yes | yes | yes | yes |
+
+## Run it locally
+
+You need Node.js 22 or newer and a Postgres database. The free tier of [Neon](https://neon.com) is enough.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in DATABASE_URL, NEXTAUTH_SECRET and DEMO_PASSWORD
+npm run db:deploy            # creates the tables
+npm run db:seed              # adds two demo accounts
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For live editing, start the second server in another terminal:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cd server
+npm install
+cp .env.example .env         # LIVE_SECRET must be the same here and in .env.local
+npm run dev                  # http://localhost:4000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Everything below the first block of `.env.example` is optional:
 
-## Learn More
+| Not set | What happens |
+| --- | --- |
+| Google keys | The Google button is hidden |
+| SMTP | The confirmation link is printed in the terminal (development only) |
+| Cloudflare R2 | Pictures are turned off. Imports work, but the original file isn't kept for download |
+| `LIVE_URL`, `LIVE_SECRET` | No live view of other people. Saves made at the same time are still merged |
 
-To learn more about Next.js, take a look at the following resources:
+### Demo accounts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`npm run db:seed` creates two confirmed accounts that already share documents with each other. Both use the `DEMO_PASSWORD` you chose.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Email | Owns | Shared with them |
+| --- | --- | --- |
+| `maya@example.com` | Team offsite plan | Interview notes (can view) |
+| `arjun@example.com` | Interview notes | Team offsite plan (can edit) |
 
-## Deploy on Vercel
+To see both sides at once, open `localhost:3000` as one person and `127.0.0.1:3000` as the other, or use a private window. For live editing at both addresses, add them both to `APP_ORIGINS` in `server/.env`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Checks
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm test                     # saving, merging, permissions, comments, import, export, pictures
+npm run typecheck
+npm run lint
+npm run check:api            # walks the running API as two people; needs `npm run dev` and the seed
+cd server && npm test        # the live server, with real connections
+```
+
+## Deploy
+
+**The app, on Vercel.** It is built on your own machine and uploaded, so no build runs in the cloud.
+
+```bash
+vercel link
+vercel pull --environment=production
+npm run db:deploy                      # with the production DATABASE_URL
+wsl bash scripts/deploy.sh --deploy    # on macOS or Linux, leave out "wsl"
+```
+
+Set the variables from `.env.example` in the Vercel project first. `NEXTAUTH_URL` is the live address, and `<live address>/api/auth/callback/google` must be listed as a redirect URI in Google Cloud. `vercel link` may rewrite `.env.local`, so keep a copy.
+
+**The live server, on Render.** In Render, choose *New > Blueprint* and this repository. It reads [`render.yaml`](render.yaml) and asks for two values:
+
+- `LIVE_SECRET`: a long random string, the same one as in Vercel
+- `APP_ORIGINS`: the address of the app, without a slash at the end
+
+Then set `LIVE_URL` in Vercel to `wss://<your service>.onrender.com/live` and deploy the app again.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `src/app` | Pages and API routes |
+| `src/lib/permissions.ts` | Who can do what, in one place |
+| `src/lib/editor` | The save state machine, merging, drafts, comment positions and the document schema |
+| `src/lib/live`, `src/hooks/use-live.ts` | The app's side of live editing |
+| `src/lib/export`, `src/lib/import-file.ts` | Files going out and coming in |
+| `src/components/editor`, `src/components/comments` | The editor screen |
+| `server` | The live server: Hono, with a WebSocket for each open page |
+| `prisma` | Database schema, migrations and demo data |
+| `tests`, `server/tests` | Unit tests and the API check |
+
+More detail: [architecture note](docs/architecture.md) and [AI workflow note](docs/ai-workflow.md).
+
+## Licence
+
+[MIT](LICENSE). Use it, change it, or build something else from it.
