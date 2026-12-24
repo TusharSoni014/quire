@@ -143,89 +143,96 @@ export default async function LandingPage() {
         </section>
       </div>
 
-      <main className="relative">
-        <Seam />
+      <main>
+        {/* The thread ends with this block, so the needle comes to rest in the gap above the next heading. */}
+        <div className="relative">
+          <Seam />
 
-        <Spread
-          title="Write in the same place at once"
-          text="Everyone's words arrive as they are typed, with a name on each caret and each pointer. Press someone's face to go to where they are. If the connection drops, keep writing: both texts are merged when it's back."
-          field="bg-[#94c9f5]"
-        >
-          <LiveScene />
-        </Spread>
+          <Spread
+            title="Write in the same place at once"
+            text="Everyone's words arrive as they are typed, with a name on each caret and each pointer. Press someone's face to go to where they are. If the connection drops, keep writing: both texts are merged when it's back."
+            field="bg-[#94c9f5]"
+          >
+            <LiveScene />
+          </Spread>
 
-        <Spread
-          title="Close the tab. It's fine."
-          text="Half a second after you stop typing, your words are stored in your browser. They go to Quire when you press Save, or by themselves as often as you choose, from every minute to every half hour."
-          field="bg-canvas"
-          isFlipped
-        >
-          <SavingScene />
-        </Spread>
+          <Spread
+            title="Close the tab. It's fine."
+            text="Half a second after you stop typing, your words are stored in your browser. They go to Quire when you press Save, or by themselves as often as you choose, from every minute to every half hour."
+            field="bg-canvas"
+            isFlipped
+          >
+            <SavingScene />
+          </Spread>
 
-        <Spread
-          title="Paste a picture and keep writing"
-          text="Drop in a photo, paste a screenshot, or pick a file. It appears at once and uploads when you save. Large photos are made smaller on the way, and only people with access to the document can see them."
-          field="bg-[#f6b4c6]"
-        >
-          <PictureScene />
-        </Spread>
+          <Spread
+            title="Paste a picture and keep writing"
+            text="Drop in a photo, paste a screenshot, or pick a file. It appears at once and uploads when you save. Large photos are made smaller on the way, and only people with access to the document can see them."
+            field="bg-[#f6b4c6]"
+          >
+            <PictureScene />
+          </Spread>
 
-        <Spread
-          title="Share with an email address"
-          text="Decide who can read, who can comment, who can edit, and who can invite others. Change your mind at any time, and a page that is already open follows at once."
-          field="bg-[#f8be48]"
-          isFlipped
-        >
-          <SharingScene />
-        </Spread>
+          <Spread
+            title="Share with an email address"
+            text="Decide who can read, who can comment, who can edit, and who can invite others. Change your mind at any time, and a page that is already open follows at once."
+            field="bg-[#f8be48]"
+            isFlipped
+          >
+            <SharingScene />
+          </Spread>
 
-        <Spread
-          title="Talk in the margin"
-          text="Select a few words and leave a comment. It stays with those words while the text around it changes, until someone resolves it. Every save is kept as a version, so an earlier page is never far away."
-          field="bg-[#bdabf7]"
-        >
-          <CommentScene />
-        </Spread>
+          <Spread
+            title="Talk in the margin"
+            text="Select a few words and leave a comment. It stays with those words while the text around it changes, until someone resolves it. Every save is kept as a version, so an earlier page is never far away."
+            field="bg-[#bdabf7]"
+          >
+            <CommentScene />
+          </Spread>
 
-        <Spread
-          title="Bring files in, take files out"
-          text="Start from a Word, Markdown or plain text file up to 4 MB. When you're done, export to PDF, Word or Markdown, with the pictures. Nothing you write here is stuck here."
-          field="bg-[#94c9f5]"
-          isFlipped
-        >
-          <ImportScene />
-        </Spread>
+          <Spread
+            title="Bring files in, take files out"
+            text="Start from a Word, Markdown or plain text file up to 4 MB. When you're done, export to PDF, Word or Markdown, with the pictures. Nothing you write here is stuck here."
+            field="bg-[#94c9f5]"
+            isFlipped
+          >
+            <ImportScene />
+          </Spread>
 
-        <section className="relative bg-primary text-primary-foreground" id="colophon">
-          <div className="mx-auto max-w-7xl py-20 pr-5 pl-16 sm:pr-10 sm:pl-24 lg:px-10 lg:py-32">
-            <div className="lg:grid lg:grid-cols-2 lg:gap-x-36">
-              <h2 className="font-heading text-5xl leading-[0.95] font-extrabold tracking-[-0.035em] text-lilac sm:text-7xl">
-                Colophon
-              </h2>
-              <p className="mt-6 max-w-md text-lg leading-relaxed text-pretty lg:mt-2">
-                The last page of a book often says how it was made: the paper, the type, the press. This
-                is what Quire is made of.
-              </p>
+          <section className="relative bg-primary text-primary-foreground" id="colophon">
+            <div className="mx-auto max-w-7xl pt-20 pr-5 pl-16 sm:pr-10 sm:pl-24 lg:px-10 lg:pt-32">
+              <div className="lg:grid lg:grid-cols-2 lg:gap-x-36">
+                <h2 className="font-heading text-5xl leading-[0.95] font-extrabold tracking-[-0.035em] text-lilac sm:text-7xl">
+                  Colophon
+                </h2>
+                <p className="mt-6 max-w-md text-lg leading-relaxed text-pretty lg:mt-2">
+                  The last page of a book often says how it was made: the paper, the type, the press. This
+                  is what Quire is made of.
+                </p>
+              </div>
+              <div className="mt-16 grid gap-x-36 gap-y-16 lg:mt-24 lg:grid-cols-2 lg:gap-y-24">
+                {COLOPHON.map((group) => (
+                  <div key={group.title}>
+                    <h3 className="text-lg text-lilac">{group.title}</h3>
+                    <dl className="mt-5 grid gap-7">
+                      {group.parts.map(([name, job]) => (
+                        <div key={name}>
+                          <dt className="font-heading text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{name}</dt>
+                          <dd className="mt-1.5 max-w-md leading-relaxed text-pretty text-primary-foreground/80">{job}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="mt-16 grid gap-x-36 gap-y-16 lg:mt-24 lg:grid-cols-2 lg:gap-y-24">
-              {COLOPHON.map((group) => (
-                <div key={group.title}>
-                  <h3 className="text-lg text-lilac">{group.title}</h3>
-                  <dl className="mt-5 grid gap-7">
-                    {group.parts.map(([name, job]) => (
-                      <div key={name}>
-                        <dt className="font-heading text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{name}</dt>
-                        <dd className="mt-1.5 max-w-md leading-relaxed text-pretty text-primary-foreground/80">{job}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              ))}
-            </div>
+          </section>
+        </div>
+        <div className="-mt-px bg-primary text-primary-foreground">
+          <div className="mx-auto max-w-7xl pt-28 pr-5 pb-20 pl-16 sm:pr-10 sm:pl-24 lg:px-10 lg:py-32">
             <SavePath />
           </div>
-        </section>
+        </div>
       </main>
 
       <section className="bg-thread text-white" data-cloth="tomato">
@@ -512,7 +519,7 @@ const PATH = [
 
 function SavePath() {
   return (
-    <div className="mt-20 lg:mt-32">
+    <div>
       <h3 className="font-heading text-3xl font-bold tracking-tight text-lilac sm:text-4xl">What happens when you press Save</h3>
       <ol className="mt-8 grid gap-4 md:grid-cols-3 md:gap-0">
         {PATH.map(([place, job], index) => (

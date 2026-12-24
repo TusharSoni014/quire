@@ -7,7 +7,8 @@ const NEEDLE_AT = 0.62;
 
 /**
  * The thread that sews the page together. It is drawn down to the needle as the
- * reader scrolls. Without JavaScript, or with reduced motion, it is simply sewn.
+ * reader scrolls, and the needle rests where the thread ends. Without
+ * JavaScript, or with reduced motion, it is simply sewn.
  */
 export function Seam() {
   const seam = useRef<HTMLDivElement>(null);
@@ -22,7 +23,7 @@ export function Seam() {
       const { top, height } = element.getBoundingClientRect();
       const sewn = Math.min(Math.max(window.innerHeight * NEEDLE_AT - top, 0), height);
       element.style.setProperty("--sewn", `${sewn}px`);
-      element.dataset.sewing = String(sewn > 0 && sewn < height);
+      element.dataset.sewing = String(sewn > 0);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(draw);

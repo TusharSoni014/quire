@@ -27,6 +27,7 @@ export function MenuBar({
   sourceFileUrl,
   onNew,
   onSave,
+  onLink,
   onAddImage,
   onComment,
   onRename,
@@ -40,6 +41,7 @@ export function MenuBar({
   sourceFileUrl: string | null;
   onNew: () => void;
   onSave: () => void;
+  onLink: () => void;
   /** Null when images can't be stored. */
   onAddImage: (() => void) | null;
   onComment: () => void;
@@ -82,6 +84,7 @@ export function MenuBar({
   ];
 
   const insert: Item[] = [
+    { label: "Link", keys: "Ctrl+K", onSelect: onLink },
     ...(onAddImage ? ([{ label: "Image", onSelect: onAddImage }] satisfies Item[]) : []),
     { label: "Comment", onSelect: onComment },
     { label: "Quote", keys: "Ctrl+Shift+B", onSelect: () => run().toggleBlockquote().run() },

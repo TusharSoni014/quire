@@ -6,6 +6,7 @@ import {
   ChevronDownIcon,
   ImagePlusIcon,
   ItalicIcon,
+  LinkIcon,
   ListIcon,
   ListOrderedIcon,
   QuoteIcon,
@@ -27,13 +28,16 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { HOVER_MENU_MOTION, useHoverMenu } from "@/hooks/use-hover-menu";
 import { setTextStyle, TEXT_STYLES, type TextStyle } from "@/lib/editor/commands";
+import { canLink } from "@/lib/editor/links";
 import { cn } from "@/lib/utils";
 
 export function Toolbar({
   editor,
+  onLink,
   onAddImage,
 }: {
   editor: Editor;
+  onLink: () => void;
   /** Null when images can't be stored. */
   onAddImage: (() => void) | null;
 }) {
@@ -48,6 +52,8 @@ export function Toolbar({
       italic: editor.isActive("italic"),
       underline: editor.isActive("underline"),
       strike: editor.isActive("strike"),
+      link: editor.isActive("link"),
+      canLink: canLink(editor.state),
       bulletList: editor.isActive("bulletList"),
       orderedList: editor.isActive("orderedList"),
       blockquote: editor.isActive("blockquote"),
@@ -96,6 +102,7 @@ export function Toolbar({
       <Tool icon={ItalicIcon} label="Italic" keys="Ctrl+I" isOn={state.italic} onClick={() => run().toggleItalic().run()} />
       <Tool icon={UnderlineIcon} label="Underline" keys="Ctrl+U" isOn={state.underline} onClick={() => run().toggleUnderline().run()} />
       <Tool icon={StrikethroughIcon} label="Strikethrough" keys="Ctrl+Shift+S" isOn={state.strike} onClick={() => run().toggleStrike().run()} />
+      <Tool icon={LinkIcon} label="Link" keys="Ctrl+K" isOn={state.link} disabled={!state.canLink} onClick={onLink} />
       <Divider />
 
       <Tool icon={ListIcon} label="Bulleted list" keys="Ctrl+Shift+8" isOn={state.bulletList} onClick={() => run().toggleBulletList().run()} />

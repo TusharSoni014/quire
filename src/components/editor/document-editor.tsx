@@ -21,6 +21,7 @@ import type { EditorUser } from "@/components/editor/document-screen";
 import { HistoryDialog } from "@/components/editor/history-dialog";
 import { editorExtensions } from "@/components/editor/image-view";
 import { LeaveDialog } from "@/components/editor/leave-dialog";
+import { LinkBox } from "@/components/editor/link-box";
 import { LivePeople } from "@/components/editor/live-people";
 import { LivePointers, useSendPointer } from "@/components/editor/live-pointers";
 import { LiveBadge, LiveProgress } from "@/components/editor/live-status";
@@ -48,6 +49,7 @@ import { addImageFiles, imagesCollected } from "@/lib/editor/add-images";
 import { CommentMarks } from "@/lib/editor/comment-marks";
 import { clearDraft, type Opening } from "@/lib/editor/draft";
 import { startWriting, writeAtEnd } from "@/lib/editor/commands";
+import { startLink, type LinkDraft } from "@/lib/editor/links";
 import { isAtMoment, TEXT_FIELD } from "@/lib/editor/merge";
 import { canSave } from "@/lib/editor/save-machine";
 import { uploadImages, uploadMissingImages } from "@/lib/editor/upload-images";
@@ -224,6 +226,7 @@ export function DocumentEditor({
   const createDocument = useCreateDocument();
   const deleteDocument = useDeleteDocument();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [linkDraft, setLinkDraft] = useState<LinkDraft | null>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const restore = async (content: JSONContent) => {
@@ -332,6 +335,12 @@ export function DocumentEditor({
 
   if (!editor) return null;
 
+  const editLink = () => {
+    const draft = startLink(editor);
+    if (draft) setLinkDraft(draft);
+    else toast.info("Links go on text. Click in some text first.");
+  };
+
   return (
     <div className="flex h-dvh flex-col bg-canvas" {...dropArea}>
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-3 pb-2.5 sm:px-5 lg:flex-nowrap">
@@ -364,6 +373,7 @@ export function DocumentEditor({
               sourceFileUrl={document.hasSourceFile ? `/api/documents/${document.id}/source` : null}
               onNew={() => guard.leave(() => createDocument.mutate({}))}
               onSave={() => void saveNow()}
+              onLink={editLink}
               onAddImage={canAddImages ? () => imageInput.current?.click() : null}
               onRename={() => {
                 titleInput.current?.focus();
@@ -417,7 +427,7 @@ export function DocumentEditor({
       </header>
 
       {canEdit ? (
-        <Toolbar editor={editor} onAddImage={canAddImages ? () => imageInput.current?.click() : null} />
+        <Toolbar editor={editor} onLink={editLink} onAddImage={canAddImages ? () => imageInput.current?.click() : null} />
       ) : null}
       <input
         ref={imageInput}
@@ -445,6 +455,11 @@ export function DocumentEditor({
               // A click on the empty part of the page still starts writing.
               if (event.target === event.currentTarget && canEdit) writeAtEnd(editor);
             }}
+            onKeyDown={(event) => {
+              if (!canEdit || event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey) || event.shiftKey) return;
+              event.preventDefault();
+              if (!linkDraft) editLink();
+            }}
           >
             {isOver ? (
               <p className="pointer-events-none sticky top-0 z-10 -mb-9 w-fit self-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
@@ -452,6 +467,9 @@ export function DocumentEditor({
               </p>
             ) : null}
             <EditorContent editor={editor} />
+            {canEdit ? (
+              <LinkBox editor={editor} draft={linkDraft} onEdit={editLink} onClose={() => setLinkDraft(null)} />
+            ) : null}
             {canComment ? <CommentOnSelection editor={editor} /> : null}
             <LivePointers editor={editor} />
           </div>

@@ -9,7 +9,7 @@ Built with Next.js, Tiptap, Yjs, Hono, Prisma on Neon Postgres, NextAuth, React 
 ## What it does
 
 - **Documents:** create, rename, edit, save, reopen and delete.
-- **Formatting:** bold, italic, underline, strikethrough, three heading sizes, bulleted and numbered lists, quotes, undo and redo. Web addresses become links as you type.
+- **Formatting:** bold, italic, underline, strikethrough, three heading sizes, bulleted and numbered lists, quotes, undo and redo. Links from the toolbar or Ctrl+K, and web addresses become links as you type.
 - **Pictures:** paste them, drop them on the page, or pick a file. They appear at once and upload when you save. Large photos are made smaller first.
 - **Writing together:** everyone's text, carets, selections and mouse pointers are visible as they move. Click someone's face to go to where they are.
 - **Comments:** select some text to start a thread, then reply, resolve or delete. The highlight stays on the same words while the text around it changes.
