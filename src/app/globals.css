@@ -1,26 +1,481 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-canvas: var(--canvas);
+  --color-lilac: var(--lilac);
+  --color-thread: var(--thread);
+  --color-marigold: var(--marigold);
+  --color-selected: var(--selected);
+  --font-sans: var(--font-funnel-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-funnel-display);
+  --font-page: var(--font-literata);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Quire: white sheets on a lilac desk, bound in bright cloth and sewn with red
+   thread. Everything is flat. Thread red is for stitches and the caret, never
+   for a message, so it can't be mistaken for an error. */
+:root {
+  --background: #ffffff;
+  --foreground: #14241d;
+  --canvas: #f0edfb;
+  --lilac: #d6cbfb;
+  --thread: #f0442b;
+  --stitch: var(--thread);
+  --selected: #e3dafd;
+  --marigold: #f8be48;
+  --card: #ffffff;
+  --card-foreground: #14241d;
+  --popover: #ffffff;
+  --popover-foreground: #14241d;
+  --primary: #0d4a39;
+  --primary-foreground: #ffffff;
+  --secondary: #ebe6fa;
+  --secondary-foreground: #14241d;
+  --muted: #f3f0fc;
+  --muted-foreground: #55615b;
+  --accent: #ebe6fa;
+  --accent-foreground: #14241d;
+  --destructive: #b3261e;
+  --border: #dad4ec;
+  --input: #bfb6db;
+  --ring: #0d4a39;
+  --radius: 0.625rem;
+}
+
+[data-cloth="bottle"] {
+  --cloth: #0d4a39;
+  --cloth-deep: #07372a;
+}
+[data-cloth="lilac"] {
+  --cloth: #bdabf7;
+  --cloth-deep: #a38dee;
+}
+[data-cloth="marigold"] {
+  --cloth: #f8be48;
+  --cloth-deep: #e8a625;
+}
+[data-cloth="sky"] {
+  --cloth: #94c9f5;
+  --cloth-deep: #70b2e8;
+}
+[data-cloth="tomato"] {
+  --cloth: #f0442b;
+  --cloth-deep: #cc3019;
+  --stitch: #ffffff;
+}
+[data-cloth="rose"] {
+  --cloth: #f6b4c6;
+  --cloth-deep: #ec93ab;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: light;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: var(--selected);
   }
 }
 
-body {
+/* The written page. Shared by the editor and the landing page sample. */
+.quire-page {
+  font-family: var(--font-literata), serif;
+  font-optical-sizing: auto;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  caret-color: var(--thread);
+  overflow-wrap: anywhere;
+
+  & > * + * {
+    margin-top: 0.75rem;
+  }
+  & h1 {
+    font-size: 1.875rem;
+    line-height: 1.25;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  & h2 {
+    font-size: 1.375rem;
+    line-height: 1.35;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  & h3 {
+    font-size: 1.125rem;
+    line-height: 1.45;
+    font-weight: 650;
+  }
+  & * + :is(h1, h2, h3) {
+    margin-top: 1.75rem;
+  }
+  & ul,
+  & ol {
+    padding-left: 1.5rem;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li::marker {
+    color: var(--muted-foreground);
+  }
+  & a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  & blockquote {
+    border-left: 3px solid var(--lilac);
+    padding-left: 1rem;
+    color: var(--muted-foreground);
+  }
+  & code {
+    border-radius: 4px;
+    background: var(--muted);
+    padding: 0.1em 0.35em;
+    font-family: var(--font-geist-mono);
+    font-size: 0.875em;
+  }
+  & pre {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+    padding: 0.875rem 1rem;
+  }
+  & pre code {
+    background: none;
+    padding: 0;
+  }
+  & hr {
+    border-color: var(--border);
+    margin-block: 1.5rem;
+  }
+}
+
+/* A picture in the page. The outline stays inside the page's own margin. */
+.quire-image {
+  position: relative;
+  width: fit-content;
+  cursor: grab;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 120ms ease-out;
+
+  &.is-selected {
+    outline-color: var(--thread);
+  }
+  & img {
+    display: block;
+    height: auto;
+    max-width: 100%;
+  }
+}
+
+.quire-image-empty {
+  display: flex;
+  width: 32rem;
+  max-width: 100%;
+  min-height: 7rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.quire-image-empty svg,
+.quire-image-status svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.quire-image-status {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+
+  &.is-failed {
+    background: var(--destructive);
+    color: #fff;
+  }
+}
+
+.quire-image-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--selected);
+  transform-origin: left;
+  transition: transform 160ms linear;
+}
+
+/* Text with a comment, as if gone over with a marker. */
+.comment-mark {
+  background: color-mix(in srgb, var(--marigold) 32%, transparent);
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+
+  &.is-active {
+    background: color-mix(in srgb, var(--marigold) 70%, transparent);
+  }
+}
+
+/* Where someone else is writing. It takes no room, so the text never moves. */
+.live-caret {
+  position: relative;
+  margin-inline: -1px;
+  border-left: 2px solid var(--person);
+  pointer-events: none;
+  overflow-wrap: normal;
+}
+.live-caret-name {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  z-index: 5;
+  max-width: 10rem;
+  overflow: hidden;
+  border-radius: 4px 4px 4px 0;
+  background: var(--person);
+  color: #fff;
+  padding: 1px 6px;
+  font-family: var(--font-funnel-sans), sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: 0;
+  line-height: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+  /* It would cover the line above, so it only shows for a moment after a move. */
+  animation: live-caret-name 300ms ease-out 2.5s forwards;
+}
+@keyframes live-caret-name {
+  to {
+    opacity: 0;
+  }
+}
+
+.ProseMirror {
+  outline: none;
+  min-height: 100%;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+/* A cloth-bound book: back board, page, then the cover hinged at the spine. */
+.book {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  background: var(--cloth-deep);
+  border-radius: 3px 6px 6px 3px;
+  perspective: 2600px;
+}
+.book-page {
+  position: absolute;
+  inset: 5px 5px 5px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  overflow: hidden;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  padding: 1rem 0.875rem;
+  font-family: var(--font-literata), serif;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+/* Text runs off the bottom of the sheet instead of stopping mid-line. */
+.book-page::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3rem;
+  background: linear-gradient(to top, var(--background) 20%, transparent);
+}
+.book-cover {
+  position: absolute;
+  inset: 0 0 0 20px;
+  background: var(--cloth);
+  border-radius: 0 6px 6px 0;
+  transform-origin: left center;
+  transition: transform 420ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.book-label {
+  position: absolute;
+  inset: 14% 10% auto;
+  background: var(--background);
+  color: var(--foreground);
+  padding: 0.75rem;
+  font-family: var(--font-literata), serif;
+}
+.book-spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 20px;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--cloth-deep);
+  border-radius: 3px 0 0 3px;
+  padding-block: 0.25rem;
+}
+@media (hover: hover) {
+  .opens-book:hover .book-cover {
+    transform: rotateY(-83deg);
+  }
+}
+.opens-book:has(a:focus-visible) .book-cover {
+  transform: rotateY(-83deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+  gap: 2.25rem 1.75rem;
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+    gap: 2.75rem 2.25rem;
+  }
+}
+
+/* Landing page: a pile of books that slides open once, when the page loads. */
+.pile {
+  position: relative;
+  height: clamp(22rem, 78vw, 38rem);
+  margin-top: 3rem;
+
+  & > * {
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    width: clamp(11.5rem, 40vw, 18.5rem);
+    margin-left: calc(clamp(11.5rem, 40vw, 18.5rem) / -2);
+    rotate: var(--tilt);
+    translate: var(--shift) 0;
+    animation: pile-spread 900ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  }
+  & > .pile-left {
+    --tilt: -15deg;
+    --shift: -42%;
+  }
+  & > .pile-right {
+    --tilt: 13deg;
+    --shift: 44%;
+  }
+  & > .pile-top {
+    --tilt: -2deg;
+    --shift: 0%;
+  }
+  & > :hover {
+    z-index: 1;
+  }
+}
+@keyframes pile-spread {
+  from {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+.seam {
+  position: absolute;
+  inset-block: 0;
+  left: 2rem;
+  z-index: 1;
+  width: 4px;
+  margin-left: -2px;
+  pointer-events: none;
+
+  @media (width >= 40rem) {
+    left: 3rem;
+  }
+  @media (width >= 64rem) {
+    left: 50%;
+  }
+}
+.seam-thread {
+  position: absolute;
+  inset-block: 0;
+  height: 100%;
+  clip-path: inset(0 -4px calc(100% - var(--sewn, 100%)) -4px);
+}
+.seam-needle {
+  position: absolute;
+  top: var(--sewn, 100%);
+  left: 50%;
+  margin-left: -7px;
+  opacity: 0;
+  transition: opacity 160ms linear;
+
+  .seam[data-sewing="true"] & {
+    opacity: 1;
+  }
 }

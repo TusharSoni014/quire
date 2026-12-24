@@ -1,0 +1,166 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  /// People and shares come back with their document in one query, not one each.
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String?
+  email           String    @unique
+  emailVerified   DateTime?
+  image           String?
+  /// Null for people who only sign in with Google.
+  passwordHash    String?
+  /// How often unsaved changes are sent to the server, 1-30 minutes.
+  autosaveMinutes Int       @default(5)
+  createdAt       DateTime  @default(now())
+
+  accounts       Account[]
+  verifications  EmailVerification[]
+  ownedDocuments Document[]          @relation("DocumentOwner")
+  lastEdited     Document[]          @relation("DocumentLastEditor")
+  shares         DocumentShare[]
+  savedVersions  DocumentVersion[]
+  comments       Comment[]           @relation("CommentAuthor")
+  resolved       Comment[]           @relation("CommentResolver")
+}
+
+/// OAuth accounts, in the shape the NextAuth adapter expects.
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model EmailVerification {
+  id        String   @id @default(cuid())
+  userId    String
+  /// SHA-256 of the emailed token. The token itself is never stored.
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Document {
+  id      String @id @default(cuid())
+  title   String @default("Untitled document")
+  /// ProseMirror JSON, validated against the editor schema before it is stored.
+  content Json
+  /// Goes up by one on every content save. Used to detect conflicting saves.
+  version Int    @default(1)
+
+  /// The same text as a Yjs document, which is what lets edits made at the same
+  /// time be merged. It counts only while stateVersion equals version. Otherwise
+  /// it is built again from content.
+  state        Bytes?
+  stateVersion Int?
+  /// The version the Yjs document was first built from. Only edits with the same
+  /// origin can be merged.
+  stateOrigin  Int?
+
+  ownerId        String
+  lastEditedById String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  /// The file this document was imported from, kept in Cloudflare R2.
+  sourceKey  String?
+  sourceName String?
+  sourceType String?
+  sourceSize Int?
+
+  owner        User              @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  lastEditedBy User?             @relation("DocumentLastEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
+  shares       DocumentShare[]
+  versions     DocumentVersion[]
+  comments     Comment[]
+
+  @@index([ownerId, updatedAt])
+}
+
+enum ShareRole {
+  VIEWER
+  COMMENTER
+  EDITOR
+  /// Can edit, and can change who has access.
+  MANAGER
+}
+
+model DocumentShare {
+  id         String    @id @default(cuid())
+  documentId String
+  userId     String
+  role       ShareRole @default(VIEWER)
+  createdAt  DateTime  @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, userId])
+  @@index([userId])
+}
+
+/// The text as it was after one save.
+model DocumentVersion {
+  id         String   @id @default(cuid())
+  documentId String
+  version    Int
+  content    Json
+  savedById  String?
+  createdAt  DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  savedBy  User?    @relation(fields: [savedById], references: [id], onDelete: SetNull)
+
+  @@unique([documentId, version])
+}
+
+/// A comment on some text, or a reply to one.
+model Comment {
+  id           String    @id @default(cuid())
+  documentId   String
+  authorId     String
+  /// Set on replies. Replies have no text of their own to point at.
+  parentId     String?
+  body         String
+  /// The text that was selected, kept for when it is edited away later.
+  quote        String?
+  /// Yjs positions of the selection. They move with the text around them.
+  anchor       Json?
+  resolvedAt   DateTime?
+  resolvedById String?
+  createdAt    DateTime  @default(now())
+
+  document   Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  author     User      @relation("CommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  resolvedBy User?     @relation("CommentResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  parent     Comment?  @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies    Comment[] @relation("Replies")
+
+  @@index([documentId, createdAt])
+  @@index([parentId])
+}
