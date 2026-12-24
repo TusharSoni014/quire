@@ -1,0 +1,25 @@
+# The live server on Render: New > Blueprint, then choose this repository.
+# The app itself runs on Vercel and also works without this server.
+services:
+  - type: web
+    name: quire-live
+    runtime: node
+    # The $7 plan. The free one falls asleep, and everyone would wait for it to wake up.
+    plan: starter
+    region: virginia
+    rootDir: server
+    # The build needs TypeScript, which a production install leaves out.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    # Open documents live in memory, so everyone in one must be on the same server.
+    numInstances: 1
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Render asks for these two. LIVE_SECRET is the same value as in the app.
+      - key: LIVE_SECRET
+        sync: false
+      - key: APP_ORIGINS
+        sync: false
