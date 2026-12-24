@@ -27,6 +27,7 @@ import { api, errorMessage, type Person, type Share } from "@/lib/api";
 import { announceChange } from "@/lib/document-cache";
 import { displayName } from "@/lib/format";
 import { SHARE_ROLES, type ShareRole } from "@/lib/permissions";
+import { cn } from "@/lib/utils";
 
 const nameOf = (role: ShareRole) => SHARE_ROLES.find((entry) => entry.role === role)?.name ?? "Can view";
 
@@ -105,7 +106,7 @@ export function ShareDialog({
           {canShare ? <UserPlusIcon /> : <UsersIcon />} {canShare ? "Share" : "People"}
         </Button>
       </DialogTrigger>
-      <DialogContent className="gap-5 p-6 sm:max-w-md">
+      <DialogContent className="grid-cols-1 gap-5 p-5 sm:max-w-md sm:p-6">
         <DialogHeader>
           <DialogTitle className="pr-8 leading-snug">
             {canShare ? "Share" : "Who can open"} “{title}”
@@ -125,7 +126,8 @@ export function ShareDialog({
               add.mutate();
             }}
           >
-            <div className="flex gap-2">
+            {/* On a phone the email gets a line of its own. */}
+            <div className="flex flex-wrap gap-2">
               <Input
                 type="email"
                 required
@@ -134,13 +136,18 @@ export function ShareDialog({
                 aria-label="Email to share with"
                 aria-invalid={add.isError}
                 aria-describedby="share-error"
-                className="h-9 flex-1"
+                className="h-9 basis-full sm:flex-1 sm:basis-0"
                 onChange={(event) => {
                   setEmail(event.target.value);
                   if (add.isError) add.reset();
                 }}
               />
-              <RoleSelect value={role} label="Access for the new person" onChange={setRole} />
+              <RoleSelect
+                value={role}
+                label="Access for the new person"
+                className="flex-1 sm:flex-none"
+                onChange={setRole}
+              />
               <Button type="submit" className="h-9" disabled={add.isPending}>
                 {add.isPending ? "Adding…" : "Add"}
               </Button>
@@ -154,7 +161,7 @@ export function ShareDialog({
         <div>
           <h3 className="text-sm font-medium">People with access</h3>
           {/* The padding keeps focus rings inside the scrolling box. */}
-          <ul className="-mx-1 mt-2 grid max-h-64 gap-1 overflow-y-auto p-1">
+          <ul className="-mx-1 mt-2 grid max-h-64 grid-cols-1 gap-1 overflow-y-auto p-1">
             <PersonRow person={owner} isYou={owner.id === userId}>
               <span className="px-2 text-sm text-muted-foreground">Owner</span>
             </PersonRow>
@@ -209,7 +216,7 @@ function PersonRow({
   children: React.ReactNode;
 }) {
   return (
-    <li className="flex items-center gap-3 py-1">
+    <li className="flex items-center gap-2 py-1 sm:gap-3">
       <PersonAvatar person={person} />
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block truncate font-medium">
@@ -226,21 +233,26 @@ function PersonRow({
 function RoleSelect({
   value,
   label,
+  className,
   onChange,
 }: {
   value: ShareRole;
   label: string;
+  className?: string;
   onChange: (role: ShareRole) => void;
 }) {
   return (
     <Select value={value} onValueChange={(next) => onChange(next as ShareRole)}>
-      <SelectTrigger aria-label={label} className="w-36 shrink-0 data-[size=default]:h-9">
+      <SelectTrigger
+        aria-label={label}
+        className={cn("w-34 shrink-0 data-[size=default]:h-9 sm:w-36", className)}
+      >
         <SelectValue>{nameOf(value)}</SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent align="end">
         {SHARE_ROLES.map(({ role, name, detail }) => (
-          <SelectItem key={role} value={role} textValue={name}>
-            <span className="grid text-left">
+          <SelectItem key={role} value={role} textValue={name} className="py-1.5 pr-9 pl-2">
+            <span className="grid gap-0.5 text-left leading-tight">
               {name}
               <span className="text-xs text-muted-foreground">{detail}</span>
             </span>
