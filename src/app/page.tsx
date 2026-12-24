@@ -408,7 +408,7 @@ function LiveScene() {
           <Caret name="Ines" colour={INES} />
         </p>
         <p>
-          Omar takes Wednesday, unless
+          Omar takes Wednesday
           <Caret name="Omar" colour={OMAR} />
         </p>
       </div>

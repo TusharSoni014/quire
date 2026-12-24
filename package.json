@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:deploy": "prisma migrate deploy",
     "db:migrate": "prisma migrate dev",
