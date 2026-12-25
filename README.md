@@ -4,7 +4,7 @@ A document editor for writing with other people. See each other type, leave comm
 
 **Live app:** https://my-quire.vercel.app
 
-https://github.com/user-attachments/assets/95f148c0-f4d3-41a0-8476-72270004602d
+https://github.com/user-attachments/assets/b2b97dbe-bd8c-4a1f-ac43-33fd4134a974
 
 Built with Next.js, Tiptap, Yjs, Hono, Prisma on Neon Postgres, NextAuth, React Query, Zustand, shadcn/ui and Cloudflare R2.
 
